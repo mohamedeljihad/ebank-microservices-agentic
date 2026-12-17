@@ -270,12 +270,13 @@ Ces captures ont été prises en lançant réellement les 6 services et le front
 
 Ces conversations ont été faites avec le profil `gemini` (voir la section 8). La clé OpenAI de l'énoncé avait expiré.
 
-### À compléter : bots
+### Partie 3 : bots Telegram et Discord
 
-| # | Capture | Fichier |
-|---|---|---|
-| 10 | Bot Telegram | `captures/10-telegram.png` |
-| 11 | Bot Discord | `captures/11-discord.png` |
+**Telegram** (`@ebank_agent_eljihad_bot`) : le solde de Yassine vient des outils MCP, le plafond de virement (50 000 MAD par jour) vient du guide PDF.
+![Telegram](captures/10-telegram.png)
+
+**Discord** (serveur de test, commande `!agent`) : la liste des clients vient des outils MCP, l'autorisation de découvert (5 000 MAD, à 12 % par an) vient du guide PDF.
+![Discord](captures/11-discord.png)
 
 ## 11. Conclusion
 

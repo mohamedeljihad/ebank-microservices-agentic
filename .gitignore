@@ -11,3 +11,6 @@ node_modules/
 dist/
 .angular/
 .env
+
+# index RAG généré au premier démarrage
+vector-store*.json

@@ -30,6 +30,7 @@ Le projet est organisé en trois parties :
 | Spring Boot | 3.5.16 |
 | Spring Cloud | 2025.0.0 (Gateway `server-webflux`, Eureka, Config, OpenFeign, CircuitBreaker Resilience4J) |
 | Spring AI | 1.1.0 (OpenAI, MCP server / client Streamable HTTP, PDF reader, QuestionAnswerAdvisor) |
+| Modèle | OpenAI `gpt-4o-mini`, ou Google `gemini-3.5-flash-lite` avec le profil `gemini` |
 | Base de données | H2 (en mémoire) |
 | Documentation API | springdoc-openapi 2.8.13 |
 | Bots | TelegramBots 8.3.0 (long polling), JDA 5.6.1 (Discord) |
@@ -177,6 +178,22 @@ export TELEGRAM_BOT_TOKEN=...           # optionnel
 export DISCORD_BOT_TOKEN=...            # optionnel
 ```
 
+### Fournisseur du modèle : OpenAI ou Gemini
+
+Par défaut, l'agent appelle OpenAI (`gpt-4o-mini`) avec `OPENAI_API_KEY`.
+
+Le profil **`gemini`** garde exactement le même code Spring AI (starter OpenAI), mais envoie les appels à **Google Gemini** par son API au format OpenAI. La clé est gratuite et se crée dans Google AI Studio. La configuration est dans `config-repo/ebank-chatbot-service-gemini.properties` :
+- `base-url` : `https://generativelanguage.googleapis.com/v1beta/openai` ;
+- modèle de chat : `gemini-3.5-flash-lite` ;
+- embeddings : `gemini-embedding-001`.
+
+Les modèles Gemini 3 exigent une « thought signature » sur chaque appel d'outil renvoyé dans l'historique. Spring AI 1.1.0 ne la transmet pas au format OpenAI. La classe `GeminiCompatibilityConfig`, active seulement avec ce profil, ajoute donc la valeur de contournement prévue par Google (`skip_thought_signature_validator`).
+
+```bash
+export GEMINI_API_KEY=...                 # Windows PowerShell : $env:GEMINI_API_KEY="..."
+export SPRING_PROFILES_ACTIVE=gemini      # pour ebank-chatbot-service uniquement
+```
+
 ### Ordre de démarrage
 > Si ebank-service ou customer-service redémarre, il faut aussi redémarrer ebank-chatbot-service : les sessions MCP (Streamable HTTP) sont liées à l'instance du serveur.
 
@@ -243,14 +260,20 @@ Ces captures ont été prises en lançant réellement les 6 services et le front
 **Page Comptes** : les 8 comptes et le solde total de la banque.
 ![Comptes](captures/07b-comptes.png)
 
-### À compléter : conversations avec l'agent IA
+### Partie 2 et 3 : conversations avec l'agent (front Angular)
 
-Ces captures demandent une clé OpenAI (et des jetons de bots) qui ne sont pas dans le dépôt :
+**Outils MCP et mémoire** : « Liste les comptes d'Imane ». L'agent cherche le client puis ses comptes, et répond avec un tableau. La question suivante, « Et quel est son solde total ? », ne nomme pas Imane : la mémoire de conversation permet de comprendre « son ».
+![Chat outils](captures/08-chat-tools.png)
+
+**RAG** : le taux de l'épargne (2,5 %), les frais de tenue de compte (15 MAD par mois) et le plafond de retrait (5 000 MAD par jour) viennent du guide PDF indexé dans le vector store.
+![Chat RAG](captures/09-chat-rag.png)
+
+Ces conversations ont été faites avec le profil `gemini` (voir la section 8). La clé OpenAI de l'énoncé avait expiré.
+
+### À compléter : bots
 
 | # | Capture | Fichier |
 |---|---|---|
-| 8 | Chatbot Angular : question qui utilise les outils (tableau) | `captures/08-chat-tools.png` |
-| 9 | Chatbot Angular : réponse tirée du guide PDF (RAG) | `captures/09-chat-rag.png` |
 | 10 | Bot Telegram | `captures/10-telegram.png` |
 | 11 | Bot Discord | `captures/11-discord.png` |
 

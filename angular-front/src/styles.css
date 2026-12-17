@@ -1,0 +1,7 @@
+.chat-box { min-height: 300px; max-height: 60vh; overflow-y: auto; }
+.msg { max-width: 85%; border-radius: 12px; padding: 10px 14px; }
+.msg-user { margin-left: auto; background: #14213d; color: #f7f6f2; white-space: pre-wrap; }
+.msg-agent { background: #fff; border: 1px solid #dee2e6; }
+.msg-agent table { width: 100%; margin: 8px 0; border-collapse: collapse; }
+.msg-agent th, .msg-agent td { border: 1px solid #dee2e6; padding: 4px 8px; }
+.msg-agent p:last-child { margin-bottom: 0; }

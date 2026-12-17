@@ -1,0 +1,19 @@
+# Routage statique, sans Eureka : mvn spring-boot:run -Dspring-boot.run.profiles=static
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: r1
+              uri: http://localhost:8081
+              predicates:
+                - Path=/api/customers/**
+            - id: r2
+              uri: http://localhost:8082
+              predicates:
+                - Path=/accounts/**
+            - id: r3
+              uri: http://localhost:8087
+              predicates:
+                - Path=/chat/**,/tools/**

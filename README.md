@@ -178,6 +178,8 @@ export DISCORD_BOT_TOKEN=...            # optionnel
 ```
 
 ### Ordre de démarrage
+> Si ebank-service ou customer-service redémarre, il faut aussi redémarrer ebank-chatbot-service : les sessions MCP (Streamable HTTP) sont liées à l'instance du serveur.
+
 ```bash
 cd discovery-service      && mvn spring-boot:run   # 1. http://localhost:8761
 cd config-service         && mvn spring-boot:run   # 2. http://localhost:9999/ebank-service/default
@@ -203,17 +205,52 @@ cd angular-front && npm install && npx ng serve    # 7. http://localhost:4200
 
 ## 10. Captures d'écran
 
+Ces captures ont été prises en lançant réellement les 6 services et le front (Java 21, `mvn package`, puis `java -jar`).
+
+### Partie 1 : socle micro-services
+
+**Eureka** : les 5 services sont enregistrés (`:8761`).
+![Eureka](captures/01-eureka.png)
+
+**Config Server** : la configuration d'ebank-service est lue dans `config-repo` sur GitHub.
+![Config](captures/02-config.png)
+
+**Gateway** : `GET /accounts` renvoie les 8 comptes, avec les clients récupérés par OpenFeign.
+![Accounts](captures/03-accounts.png)
+
+**Circuit breaker** : quand customer-service est arrêté, le fallback renvoie « Not Available »…
+![Fallback](captures/04-fallback.png)
+
+…et `/actuator/circuitbreakers` montre le circuit `findCustomerById` à l'état **OPEN**.
+![Circuit ouvert](captures/04b-circuit-open.png)
+
+**Swagger UI** d'ebank-service.
+![Swagger](captures/05-swagger.png)
+
+### Partie 2 : outils MCP
+
+**`GET /tools`** : l'agent a découvert les 9 outils exposés par customer-service et ebank-service.
+![Outils MCP](captures/06-tools.png)
+
+**Appel d'un outil MCP** à travers la gateway : `getAccountsByCustomer` pour Imane.
+![Appel MCP](captures/06b-tool-call.png)
+
+### Partie 3 : front Angular
+
+**Page Clients** : comptes d'Imane.
+![Clients](captures/07-clients.png)
+
+**Page Comptes** : les 8 comptes et le solde total de la banque.
+![Comptes](captures/07b-comptes.png)
+
+### À compléter : conversations avec l'agent IA
+
+Ces captures demandent une clé OpenAI (et des jetons de bots) qui ne sont pas dans le dépôt :
+
 | # | Capture | Fichier |
 |---|---|---|
-| 1 | Tableau de bord Eureka | `captures/01-eureka.png` |
-| 2 | Config Server : `/ebank-service/default` | `captures/02-config.png` |
-| 3 | `/accounts` via la gateway | `captures/03-accounts.png` |
-| 4 | Circuit breaker : fallback « Not Available » | `captures/04-fallback.png` |
-| 5 | Swagger UI d'ebank-service | `captures/05-swagger.png` |
-| 6 | `/tools` : outils MCP | `captures/06-tools.png` |
-| 7 | Angular : page Clients | `captures/07-clients.png` |
-| 8 | Angular : Chatbot avec outils et tableau | `captures/08-chat-tools.png` |
-| 9 | Angular : Chatbot avec réponse RAG | `captures/09-chat-rag.png` |
+| 8 | Chatbot Angular : question qui utilise les outils (tableau) | `captures/08-chat-tools.png` |
+| 9 | Chatbot Angular : réponse tirée du guide PDF (RAG) | `captures/09-chat-rag.png` |
 | 10 | Bot Telegram | `captures/10-telegram.png` |
 | 11 | Bot Discord | `captures/11-discord.png` |
 
